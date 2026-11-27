@@ -1,0 +1,20 @@
+name: Local Qwen Config
+version: 0.0.1
+schema: v1
+
+models:
+  - name: Qwen2.5 Coder 3B (Chat & Edit)
+    provider: ollama
+    model: qwen2.5-coder:3b
+    apiBase: http://localhost:11434
+    roles:
+      - chat
+      - edit
+      - apply
+
+  - name: Qwen2.5 Coder 1.5B (Autocomplete)
+    provider: ollama
+    model: qwen2.5-coder:1.5b-base
+    apiBase: http://localhost:11434
+    roles:
+      - autocomplete

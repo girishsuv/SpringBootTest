@@ -1,0 +1,9 @@
+server:
+  port: 8081
+
+security:
+  jwt:
+    private-key: file:./certs/private.pem
+    public-key: file:./certs/public.pem
+    issuer: auth-service
+    expiration: 900

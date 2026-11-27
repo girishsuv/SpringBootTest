@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product Catalog</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+
+</head>
+<body class="bg-light">
+
+<div class="container py-5">
+    <!-- Includes the dynamic Login / Log Off bar -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Empty state -->
+    <div th:if="${#lists.isEmpty(products)}" class="alert alert-info">
+        No products available right now.
+    </div>
+
+    <!-- Product Cards Grid -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" th:unless="${#lists.isEmpty(products)}">
+        <div class="col" th:each="product : ${products}">
+            <div class="card h-100 shadow-sm position-relative">
+
+                <!-- Featured Badge -->
+                <span th:if="${product.isFeatured}" 
+                      class="badge bg-warning text-dark position-absolute top-0 start-0 m-2">
+                    Featured
+                </span>
+
+                <!-- Stock Status Badge -->
+                <span th:text="${product.inStock} ? 'In Stock (' + ${product.stockQuantity} + ')' : 'Out of Stock'"
+                      th:classappend="${product.inStock} ? 'bg-success' : 'bg-danger'"
+                      class="badge position-absolute top-0 end-0 m-2">
+                </span>
+
+                <!-- Product Image -->
+                <img th:src="${product.imageUrl != null and !product.imageUrl.isEmpty() ? product.imageUrl : 'https://placeholder.com'}" 
+                     class="card-img-top" 
+                     th:alt="${product.name}"
+                     style="height: 220px; object-fit: cover;">
+
+                <div class="card-body d-flex flex-column">
+                    <!-- Brand & SKU -->
+                    <div class="d-flex justify-content-between text-muted small mb-1">
+                        <span class="fw-semibold text-uppercase" th:text="${product.brand}">Brand</span>
+                        <span th:text="'SKU: ' + ${product.sku}">SKU</span>
+                    </div>
+
+                    <!-- Product Name -->
+                    <h5 class="card-title" th:text="${product.name}">Product Name</h5>
+
+                    <!-- Description -->
+                    <p class="card-text text-muted small" th:text="${product.description}">
+                        Product description.
+                    </p>
+
+                    <!-- Dynamic Attributes Badges (RAM, Storage, Color, 5G, Display) -->
+                    <div class="mb-3" th:if="${product.attributes != null}">
+                        <span th:each="attr : ${product.attributes}" 
+                              class="badge bg-light text-dark border me-1 mb-1">
+                            <span th:text="${attr.key} + ': ' + ${attr.value}"></span>
+                        </span>
+                    </div>
+
+                    <!-- Pricing & Action Button -->
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="fw-bold fs-5 text-primary" 
+                                  th:text="${product.currency == 'INR' ? '₹' : product.currency + ' '} + ${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">
+                                ₹69,900.00
+                            </span>
+                            <!-- Compare At Price (Strikethrough) -->
+                            <small th:if="${product.compareAtPrice != null and product.compareAtPrice > product.price}"
+                                   class="text-muted text-decoration-line-through d-block"
+                                   th:text="${product.currency == 'INR' ? '₹' : product.currency + ' '} + ${#numbers.formatDecimal(product.compareAtPrice, 1, 'COMMA', 2, 'POINT')}">
+                                ₹79,900.00
+                            </small>
+                        </div>
+
+                      <a th:href="@{http://192.168.15.108:8080/product-emi.html(productId=${product.productId})}" 
+   class="btn btn-primary btn-sm" 
+   th:classappend="${!product.inStock} ? 'disabled'"> Get EMI Details </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function logout() {
+        localStorage.removeItem('authToken');
+        window.location.href = '/login';
+    }
+</script>
+
+</body>
+</html>

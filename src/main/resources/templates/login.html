@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login or Register</title>
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" />
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+        .auth-container {
+            max-width: 900px;
+            margin: 60px auto;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container auth-container">
+    
+    <!-- Global Alert Messages -->
+    <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        Invalid username or password. Please try again.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${param.logout}" class="alert alert-success alert-dismissible fade show" role="alert">
+        You have been logged out successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${registerSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${registerSuccess}">Registration successful! Please log in.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${registerError}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${registerError}">Registration failed.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Side-by-Side Login & Register Cards -->
+    <div class="row g-4">
+        
+        <!-- LOGIN SECTION -->
+        <div class="col-md-6">
+            <div class="card h-100 p-4">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">Login</h3>
+                    
+                    <form onsubmit="handleLogin(event)">
+                        <div class="mb-3">
+                            <label for="loginUsername" class="form-label">Email or Username</label>
+                            <input type="text" class="form-control" id="loginUsername" name="email" required autofocus>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" name="password" required>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe" name="remember-me">
+                            <label class="form-check-label" for="rememberMe">Remember me</label>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" name="loginBtn" id="loginBtn" class="btn btn-primary btn-lg">Sign In</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGISTER SECTION -->
+        <div class="col-md-6">
+            <div class="card h-100 p-4">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">Create Account</h3>
+                    
+                    <form th:action="@{/register}" th:object="${user}" method="post">
+                        <div class="mb-3">
+                            <label for="regName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="regName" th:field="*{email}" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="regEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="regEmail" th:field="*{email}" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="regPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="regPassword" th:field="*{password}" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">Register</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://jsdelivr.net"></script>
+
+
+<script>
+    async function handleLogin(event) {
+        // 1. Stop standard HTML form submission (avoids x-www-form-urlencoded error)
+        event.preventDefault();
+
+        const errorAlert = document.getElementById('errorAlert');
+        const loginBtn = document.getElementById('loginBtn');
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Logging in...';
+
+        // 2. Collect input values (adjust keys if your API expects 'email' instead of 'username')
+        const credentials = {
+            email: document.getElementById('loginUsername').value,
+            password: document.getElementById('loginPassword').value
+        };
+
+        try {
+            // 3. Send JSON POST request to your login endpoint
+            const response = await fetch('/api/user/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(credentials)
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+
+                // 4. Save token (adjust 'data.token' to match your JSON key, e.g., data.accessToken)
+                const token = data.token || data.accessToken;
+                localStorage.setItem('authToken', token);
+
+                // 5. Redirect to your products page with categoryId
+                window.location.href = 'http://192.168.15.108:8080/product-emi.html?productId=db96c336-aaa2-418b-bb48-691bbfacb221';
+            } else {
+                const errText = await response.text();
+                errorAlert.textContent = errText || 'Invalid username or password.';
+                errorAlert.classList.remove('d-none');
+            }
+        } catch (error) {
+            errorAlert.textContent = 'Network error. Please try again.';
+            errorAlert.classList.remove('d-none');
+        } finally {
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Login';
+        }
+    }
+</script>
+
+</body>
+</html>

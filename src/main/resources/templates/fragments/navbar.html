@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org"
+      xmlns:sec="http://thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- Define the reusable navbar fragment -->
+<nav th:fragment="navbar" 
+     th:unless="${#httpServletRequest != null and (#httpServletRequest.requestURI == '/api/user/login' or #httpServletRequest.requestURI == '/login')}"
+     class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">MyApp</a>
+
+        <div class="d-flex align-items-center ms-auto">
+            
+            <!-- SHOWN WHEN USER IS NOT LOGGED IN -->
+            <div sec:authorize="isAnonymous()">
+                <a th:href="@{/api/user/}" class="btn btn-outline-light btn-sm">Log In</a>
+            </div>
+
+            <!-- SHOWN WHEN USER IS LOGGED IN -->
+            <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-3">
+                <span class="text-light small">
+                    Welcome, <strong sec:authentication="name">User</strong>
+                </span>
+                
+                <!-- Spring Security requires POST for logout by default (includes CSRF automatically) -->
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-danger btn-sm">Log Off</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>
