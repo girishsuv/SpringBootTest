@@ -3,18 +3,14 @@ version: 0.0.1
 schema: v1
 
 models:
-  - name: Qwen2.5 Coder 3B (Chat & Edit)
+  - name: Nanbeige 4.1
     provider: ollama
-    model: qwen2.5-coder:3b
+    model: tomng/nanbeige4.1
     apiBase: http://localhost:11434
+    defaultCompletionOptions:
+      contextLength: 8192
     roles:
       - chat
       - edit
       - apply
-
-  - name: Qwen2.5 Coder 1.5B (Autocomplete)
-    provider: ollama
-    model: qwen2.5-coder:1.5b-base
-    apiBase: http://localhost:11434
-    roles:
       - autocomplete

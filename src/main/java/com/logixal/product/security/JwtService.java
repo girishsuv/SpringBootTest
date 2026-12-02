@@ -2,6 +2,7 @@ package com.logixal.product.security;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -34,12 +35,26 @@ public class JwtService {
     @Value("${jwt.expiration-ms}")
     private long jwtExpiration;
 private final JwtEncoder jwtEncoder;
-public JwtService(JwtEncoder jwtEncoder) {
+
+    public JwtService(JwtEncoder jwtEncoder) {
         this.jwtEncoder = jwtEncoder;
     }
-    // 1. Generate token using just email/username
+
     public String generateToken(String email) {
-        return generateToken(new HashMap<>(), email);
+        Instant now = Instant.now();
+
+        JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256)
+                .keyId("auth-key-1")
+                .build();
+
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("auth-service")
+                .issuedAt(now)
+                .expiresAt(now.plus(15, ChronoUnit.MINUTES))
+                .subject(email)
+                .build();
+
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
     // 2. Generate token using UserDetails (can also include extra claims like role)

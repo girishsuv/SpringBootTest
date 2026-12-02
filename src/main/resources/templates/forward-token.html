@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirecting to EMI options...</title>
+</head>
+<body>
+    <p>Redirecting to EMI options...</p>
+    <h2>Login to View Product</h2>
+
+    <!-- Fallback button if auto-redirect is blocked -->
+    <button id="redirectBtn" type="button">Click here if not redirected</button>
+
+    <script th:inline="javascript">
+        // 1. Extract Thymeleaf values cleanly on their own lines first
+         const modelToken = /*[[${token}]]*/ null;
+        const modelProductId = /*[[${productId}]]*/ null;
+        const modelTargetUrl = /*[[${targetUrl}]]*/ null;
+
+        // 2. Apply JavaScript fallbacks safely
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = modelToken || urlParams.get('token') || localStorage.getItem('token');
+        const productId = modelProductId || urlParams.get('productId');
+        console.log('eeeeeeeee'+token);
+        // 3. Save token to localStorage so the EMI options page can read it
+        if (token) {
+            localStorage.setItem('token', token);
+        }
+      const targetUrl = modelTargetUrl;
+        // 4. Build target URL with productId
+        /*const targetUrl = productId 
+            ? `/emi-options?productId=${encodeURIComponent(productId)}` 
+            : '/emi-options';*/
+
+        function redirectUser() {
+            window.location.replace(targetUrl);
+        }
+
+        // Attach manual fallback click & trigger automatic redirect
+        document.getElementById('redirectBtn').addEventListener('click', redirectUser);
+        redirectUser();
+    </script>
+</body>
+</html>

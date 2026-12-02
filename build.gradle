@@ -5,6 +5,7 @@ plugins {
 }
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
+    options.compilerArgs.add('-parameters')
 }
 group = 'com.logixal'
 version = '0.0.1-SNAPSHOT'
